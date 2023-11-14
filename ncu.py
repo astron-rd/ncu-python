@@ -36,46 +36,7 @@ class NCU:
         )
 
     def __get_mock_output(self):
-        return """
-    ------------------------------------------------- ----------- ------------
-    Metric Name                                       Metric Unit Metric Value
-    ------------------------------------------------- ----------- ------------
-    dram__bytes_read.sum                                    Mbyte       688.39
-    dram__bytes_write.sum                                   Mbyte        38.30
-    gpu__time_duration.avg                                msecond         2.79
-    sm__inst_executed_pipe_tensor.sum                        inst     16777216
-    sm__sass_thread_inst_executed_op_dadd_pred_on.sum        inst            0
-    sm__sass_thread_inst_executed_op_dfma_pred_on.sum        inst            0
-    sm__sass_thread_inst_executed_op_dmul_pred_on.sum        inst            0
-    sm__sass_thread_inst_executed_op_fadd_pred_on.sum        inst            0
-    sm__sass_thread_inst_executed_op_ffma_pred_on.sum        inst            0
-    sm__sass_thread_inst_executed_op_fmul_pred_on.sum        inst            0
-    sm__sass_thread_inst_executed_op_hadd_pred_on.sum        inst    536870912
-    sm__sass_thread_inst_executed_op_hfma_pred_on.sum        inst            0
-    sm__sass_thread_inst_executed_op_hmul_pred_on.sum        inst            0
-    ------------------------------------------------- ----------- ------------"""
-
-    def __get_mock_output_1(self):
-        return """beamFormer (1, 1, 256)x(2, 64, 1), Context 1, Stream 15, Device 0, CC 8.6
-      Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
-      Section: Command line profiler metrics
-      ------------------------------------------------- ----------- -------------
-      Metric Name                                       Metric Unit  Metric Value
-      ------------------------------------------------- ----------- -------------
-      dram__bytes_read.sum                                    Mbyte        649.92
-      dram__bytes_write.sum                                   Mbyte        685.45
-      gpu__time_duration.avg                                msecond          3.62
-      sm__inst_executed_pipe_tensor.sum                        inst             0
-      sm__sass_thread_inst_executed_op_dadd_pred_on.sum        inst     1,802,240
-      sm__sass_thread_inst_executed_op_dfma_pred_on.sum        inst    32,440,320
-      sm__sass_thread_inst_executed_op_dmul_pred_on.sum        inst     9,011,200
-      sm__sass_thread_inst_executed_op_fadd_pred_on.sum        inst 2,768,240,640
-      sm__sass_thread_inst_executed_op_ffma_pred_on.sum        inst 2,768,240,640
-      sm__sass_thread_inst_executed_op_fmul_pred_on.sum        inst 2,770,042,880
-      sm__sass_thread_inst_executed_op_hadd_pred_on.sum        inst             0
-      sm__sass_thread_inst_executed_op_hfma_pred_on.sum        inst             0
-      sm__sass_thread_inst_executed_op_hmul_pred_on.sum        inst             0
-      ------------------------------------------------- ----------- ------------"""
+        return """"""
 
     def __get_runtime(self):
         metric = self.metrics_runtime[0].replace(".", "\.")
