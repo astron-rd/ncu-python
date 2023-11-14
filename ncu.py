@@ -22,7 +22,7 @@ class NCU:
         "sm__sass_thread_inst_executed_op_dfma_pred_on.sum",
     ]
     metrics_op_count_xu = ["smsp__thread_inst_executed_pipe_xu_pred_on.sum"]
-    metrics_op_count_tensor = ["sm__inst_executed_pipe_tensor.sum"]
+    metrics_op_count_tensor = ["sm__pipe_tensor_cycles_active.sum"]
 
     def __get_metrics(self):
         return ",".join(
@@ -87,7 +87,7 @@ class NCU:
     def __get_ops_tensor(self):
         metric = self.metrics_op_count_tensor[0]
         metric = metric.replace(".", "\.")
-        pattern = re.compile(rf"{metric}\s+inst\s+(\d+(,\d+)*)")
+        pattern = re.compile(rf"{metric}\s+cycle\s+(\d+(,\d+)*)")
         result = int(re.search(pattern, self.output).group(1).replace(",", ""))
         return result
 
@@ -154,7 +154,7 @@ class NCU:
             # each tensor operation counts as 512 regular operations, therefore:
             ops_tensor *= 512
             # finally, convert to gops/s
-            ops_tensor = (ops_tensor / runtime) * 1e-6  # gops/s
+            ops_tensor = (ops_tensor / runtime) * 1e-9  # tops/s
 
             mbytes_read = self.__get_bandwidth("read")
             mbytes_written = self.__get_bandwidth("write")

@@ -37,8 +37,10 @@ def print_results(kernel, results):
             print(" ms")
         elif "flops" in key:
             print(" GFLOP/s")
-        elif "ops_xu" in key or "ops_tensor" in key:
+        elif "ops_xu" in key:
             print(" GOP/s")
+        elif "ops_tensor" in key:
+            print(" TOP/s")
         elif "bandwidth" in key:
             print(" GB/s")
         else:
