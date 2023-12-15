@@ -22,7 +22,6 @@ class NCU:
         "sm__sass_thread_inst_executed_op_dfma_pred_on.sum",
     ]
     metrics_op_count_xu = ["smsp__thread_inst_executed_pipe_xu_pred_on.sum"]
-    metrics_op_count_tensor = ["sm__pipe_tensor_cycles_active.sum"]
 
     def __get_metrics(self):
         return ",".join(
@@ -32,7 +31,6 @@ class NCU:
             + self.metrics_op_count_sp
             + self.metrics_op_count_dp
             + self.metrics_op_count_xu
-            + self.metrics_op_count_tensor
         )
 
     def __get_mock_output(self):
@@ -81,13 +79,6 @@ class NCU:
         metric = self.metrics_op_count_xu[0]
         metric = metric.replace(".", "\.")
         pattern = re.compile(rf"{metric}\s+inst\s+(\d+(,\d+)*)")
-        result = int(re.search(pattern, self.output).group(1).replace(",", ""))
-        return result
-
-    def __get_ops_tensor(self):
-        metric = self.metrics_op_count_tensor[0]
-        metric = metric.replace(".", "\.")
-        pattern = re.compile(rf"{metric}\s+cycle\s+(\d+(,\d+)*)")
         result = int(re.search(pattern, self.output).group(1).replace(",", ""))
         return result
 
@@ -148,14 +139,6 @@ class NCU:
 
             ops_xu = (self.__get_ops_xu() / runtime) * 1e-6  # gops/s
 
-            # get the number of instructions executed in the tensor pipeline
-            ops_tensor = self.__get_ops_tensor()
-            # according to nsight-compute's SpeedOfLight_HierarchicalTensorRooflineChart.section,
-            # each tensor operation counts as 512 regular operations, therefore:
-            ops_tensor *= 512
-            # finally, convert to gops/s
-            ops_tensor = (ops_tensor / runtime) * 1e-9  # tops/s
-
             mbytes_read = self.__get_bandwidth("read")
             mbytes_written = self.__get_bandwidth("write")
             bandwidth_read = mbytes_read / float(runtime)  # gb/s
@@ -168,7 +151,6 @@ class NCU:
                 "flops_sp": flops_sp,
                 "flops_dp": flops_dp,
                 "ops_xu": ops_xu,
-                "ops_tensor": ops_tensor,
                 "bandwidth_read": bandwidth_read,
                 "bandwidth_write": bandwidth_write,
                 "bandwidth_total": bandwidth_total,
