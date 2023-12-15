@@ -43,6 +43,8 @@ def print_results(kernel, results):
             print(" TOP/s")
         elif "bandwidth" in key:
             print(" GB/s")
+        elif "pct peak" in key:
+            print(" %")
         else:
             print()
 

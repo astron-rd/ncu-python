@@ -23,6 +23,27 @@ class NCU:
     ]
     metrics_op_count_xu = ["smsp__thread_inst_executed_pipe_xu_pred_on.sum"]
 
+    metrics_pct_of_peak = [
+        "sm__inst_executed_pipe_adu.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_alu.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_cbu.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_fma.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_fp16.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_fma_type_fp16.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_fp64_op_dmma.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_fp64_op_fp64.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_fp64.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_lsu.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_tensor_op_dmma.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_tensor_op_gmma.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_tensor_op_hmma.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_tensor_op_imma.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_tex.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_tma.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_uniform.avg.pct_of_peak_sustained_active",
+        "sm__inst_executed_pipe_xu.avg.pct_of_peak_sustained_active",
+    ]
+
     def __get_metrics(self):
         return ",".join(
             self.metrics_runtime
@@ -31,6 +52,7 @@ class NCU:
             + self.metrics_op_count_sp
             + self.metrics_op_count_dp
             + self.metrics_op_count_xu
+            + self.metrics_pct_of_peak
         )
 
     def __get_mock_output(self):
@@ -103,6 +125,14 @@ class NCU:
 
         return result
 
+    def __get_pct_of_peak(self):
+        pattern = re.compile(
+            "sm__inst_executed_pipe_(\w+)\.avg\.pct_of_peak_sustained_active\s+%\s+(\d+.\d+)"
+        )
+        result = re.findall(pattern, self.output)
+        result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
+        return dict(result)
+
     def __init__(self, cmd, kernel, mock=False):
         self.cmd = cmd
         self.kernel = kernel
@@ -155,6 +185,8 @@ class NCU:
                 "bandwidth_write": bandwidth_write,
                 "bandwidth_total": bandwidth_total,
             }
+
+            result.update(self.__get_pct_of_peak())
 
             return result
         except Exception as e:
