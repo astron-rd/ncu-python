@@ -56,7 +56,7 @@ class NCU:
         )
 
     def __get_mock_output(self):
-        return """"""
+        return open(self.mock).read()
 
     def __get_runtime(self):
         metric = self.metrics_runtime[0].replace(".", "\.")

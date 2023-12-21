@@ -19,9 +19,16 @@ def get_argument_parser():
         "--kernel", "-k", type=str, required=True, help="Specify the kernel name"
     )
 
-    parser.add_argument("--mock", "-m", action="store_true", help="Use mock NCU output")
+    parser.add_argument(
+        "--mock",
+        "-m",
+        type=str,
+        help="Specify mock input file to use instead of profiling output",
+    )
 
-    parser.add_argument("--output", "-o", action="store_true", help="Print full output")
+    parser.add_argument(
+        "--output", "-o", type=str, help="Write full profiling output to file"
+    )
     return parser
 
 
@@ -49,16 +56,6 @@ def print_results(kernel, results):
             print()
 
 
-def print_output(output):
-    ruler_width = 80
-    print(ruler_width * "-")
-    message = " FULL OUTPUT "
-    message = message.center(ruler_width, "-")
-    print(message)
-    print(ruler_width * "-")
-    print(output)
-
-
 if __name__ == "__main__":
     parser = get_argument_parser()
     args = parser.parse_args()
@@ -66,5 +63,4 @@ if __name__ == "__main__":
     result = ncu.parse()
     print_results(args.kernel, result)
     if args.output:
-        print()
-        print_output(ncu.get_output())
+        open(args.output, "w").write(ncu.get_output())
