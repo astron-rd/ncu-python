@@ -23,7 +23,7 @@ class NCU:
     ]
     metrics_op_count_xu = ["smsp__thread_inst_executed_pipe_xu_pred_on.sum"]
 
-    metrics_pct_of_peak = [
+    metrics_pipe_pct_of_peak = [
         "sm__inst_executed_pipe_adu.avg.pct_of_peak_sustained_active",
         "sm__inst_executed_pipe_alu.avg.pct_of_peak_sustained_active",
         "sm__inst_executed_pipe_cbu.avg.pct_of_peak_sustained_active",
@@ -44,6 +44,10 @@ class NCU:
         "sm__inst_executed_pipe_xu.avg.pct_of_peak_sustained_active",
     ]
 
+    metrics_dram_pct_of_peak = [
+        "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed"
+    ]
+
     def __get_metrics(self):
         return ",".join(
             self.metrics_runtime
@@ -52,7 +56,8 @@ class NCU:
             + self.metrics_op_count_sp
             + self.metrics_op_count_dp
             + self.metrics_op_count_xu
-            + self.metrics_pct_of_peak
+            + self.metrics_pipe_pct_of_peak
+            + self.metrics_dram_pct_of_peak
         )
 
     def __get_mock_output(self):
@@ -125,9 +130,17 @@ class NCU:
 
         return result
 
-    def __get_pct_of_peak(self):
+    def __get_pipe_pct_of_peak(self):
         pattern = re.compile(
             "sm__inst_executed_pipe_(\w+)\.avg\.pct_of_peak_sustained_active\s+%\s+(\d+.\d+)"
+        )
+        result = re.findall(pattern, self.output)
+        result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
+        return dict(result)
+
+    def __get_dram_pct_of_peak(self):
+        pattern = re.compile(
+            "gpu__(\w+)\.\w+\.pct_of_peak_sustained_elapsed\s+\%\s+(\d+.\d+)"
         )
         result = re.findall(pattern, self.output)
         result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
@@ -186,7 +199,8 @@ class NCU:
                 "bandwidth_total": bandwidth_total,
             }
 
-            result.update(self.__get_pct_of_peak())
+            result.update(self.__get_pipe_pct_of_peak())
+            result.update(self.__get_dram_pct_of_peak())
 
             return result
         except Exception as e:
