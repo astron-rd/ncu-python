@@ -158,14 +158,15 @@ class NCU:
             return
 
         metrics = self.__get_metrics()
-        cmd = f"ncu -c 1 -k {self.kernel} --clock-control none --metrics {metrics} {self.cmd}"
+        kernel = "" if not self.kernel else f" -k {self.kernel}"
+        cmd = f"ncu {kernel} -c 1 --clock-control none --metrics {metrics} {self.cmd}"
         try:
             self.output = subprocess.check_output(cmd.split(), universal_newlines=True)
         except subprocess.CalledProcessError:
             print(f"Failed to execute:\n{cmd}")
             exit(errno.EINVAL)
 
-        if not self.kernel in self.output:
+        if self.kernel and not self.kernel in self.output:
             print(f"Could not find kernel '{self.kernel}' in NCU output")
             exit(errno.EINVAL)
 

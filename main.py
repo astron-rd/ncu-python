@@ -16,7 +16,7 @@ def get_argument_parser():
     )
 
     parser.add_argument(
-        "--kernel", "-k", type=str, required=True, help="Specify the kernel name"
+        "--kernel", "-k", type=str, required=False, help="Specify the kernel name"
     )
 
     parser.add_argument(
@@ -33,7 +33,7 @@ def get_argument_parser():
 
 
 def print_results(kernel, results):
-    print(f">>> {kernel}")
+    print(f">>> {kernel if kernel else 'kernel'}")
     n = max(map(lambda x: len(x), results.keys()))
     for key, value in results.items():
         if isinstance(value, float):
