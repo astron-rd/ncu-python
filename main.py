@@ -59,8 +59,14 @@ def print_results(kernel, results):
 if __name__ == "__main__":
     parser = get_argument_parser()
     args = parser.parse_args()
-    ncu = NCU(args.commandline, args.kernel, args.mock)
-    result = ncu.parse()
-    print_results(args.kernel, result)
-    if args.output:
-        open(args.output, "w").write(ncu.get_output())
+    kernels = [args.kernel] if args.kernel else NCU.find_kernels(args.commandline)
+
+    for kernel in kernels:
+        ncu = NCU(args.commandline, kernel, args.mock)
+        result = ncu.parse()
+        print_results(kernel, result)
+        if args.output:
+            open(args.output, "w").close()
+            open(args.output, "a").write(ncu.get_output())
+        if kernel != kernels[-1]:
+            print()

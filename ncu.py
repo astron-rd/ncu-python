@@ -164,6 +164,21 @@ class NCU:
         self.mock = mock
         self.output = None
 
+    @classmethod
+    def find_kernels(self, cmd):
+        cmd = f"ncu {cmd}"
+
+        try:
+            output = subprocess.check_output(cmd.split(), universal_newlines=True)
+        except subprocess.CalledProcessError:
+            print(f"Failed to execute:\n{cmd}")
+            exit(errno.EINVAL)
+
+        pattern = r'Profiling "(\w+)"'
+        result = re.findall(pattern, output)
+        result = list(set(result))
+        return result
+
     def run(self):
         if self.mock:
             self.output = self.__get_mock_output()
