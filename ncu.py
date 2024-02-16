@@ -125,7 +125,7 @@ class NCU:
             raise RuntimeError(f"{mode} is not a valid mode (expected read or write)")
 
         metric = metric.replace(".", "\.")
-        pattern = re.compile(rf"{metric}\s+(\w)byte\s+(\d+.\d+)")
+        pattern = re.compile(rf"{metric}\s+(\w)?byte\s+(\d+.\d+)")
 
         result = 0
         try:
@@ -138,6 +138,8 @@ class NCU:
                 unit = 1e3
             elif "K" == unit:
                 unit = 1e-3
+            elif None == unit:
+                unit = 1e-6
 
             result = unit * float(value)
         except AttributeError:
