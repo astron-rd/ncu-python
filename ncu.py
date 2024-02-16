@@ -63,6 +63,13 @@ class NCU:
     def __get_mock_output(self):
         return open(self.mock).read()
 
+    def __get_configuration(self):
+        pattern = rf"{self.kernel}.+(\(\d+, \d+, \d+\))x(\(\d+, \d+, \d+\))"
+        match = re.search(pattern, self.output)
+        grid = match.group(1).replace(" ", "")
+        block = match.group(2).replace(" ", "")
+        return (grid, block)
+
     def __get_runtime(self):
         metric = self.metrics_runtime[0].replace(".", "\.")
         pattern = rf"{metric}\s+(\w+)\s+(\d+\.\d+)"
@@ -207,6 +214,8 @@ class NCU:
             self.run()
 
         try:
+            grid, block = self.__get_configuration()  # (grid, block)
+
             runtime = self.__get_runtime()  # ms
 
             flops_hp = (self.__get_ops_fp("hp") / runtime) * 1e-6  # gops/s
@@ -222,6 +231,7 @@ class NCU:
             bandwidth_total = bandwidth_read + bandwidth_write
 
             result = {
+                "configuration": f"grid={grid}, block={block}",
                 "runtime": runtime,
                 "flops_hp": flops_hp,
                 "flops_sp": flops_sp,
