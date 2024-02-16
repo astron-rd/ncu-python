@@ -94,11 +94,14 @@ class NCU:
         for metric in metrics:
             metric = metric.replace(".", "\.")
             pattern = re.compile(rf"{metric}\s+inst\s+(\d+(,\d+)*)")
-            result = int(re.search(pattern, self.output).group(1).replace(",", ""))
-            if "add" in metric or "mul" in metric:
-                flops += result
-            elif "fma" in metric:
-                flops += 2 * result
+            try:
+                result = int(re.search(pattern, self.output).group(1).replace(",", ""))
+                if "add" in metric or "mul" in metric:
+                    flops += result
+                elif "fma" in metric:
+                    flops += 2 * result
+            except:
+                pass
 
         return flops
 
