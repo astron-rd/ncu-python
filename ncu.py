@@ -186,7 +186,7 @@ class NCU:
             print(f"Failed to execute:\n{cmd}")
             exit(errno.EINVAL)
 
-        pattern = r'Profiling "(\w+)"'
+        pattern = r'Profiling "(\w+|_)'
         result = re.findall(pattern, output)
         result = list(set(result))
         return result
