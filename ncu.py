@@ -160,7 +160,9 @@ class NCU:
         )
         result = re.findall(pattern, self.output)
         result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
-        return dict(result)
+        result = dict(result)
+        result = {key: value for key, value in result.items() if float(value) != 0}
+        return result
 
     def __get_dram_pct_of_peak(self):
         pattern = re.compile(
