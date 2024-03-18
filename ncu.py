@@ -226,8 +226,12 @@ class NCU:
 
             mbytes_read = self.__get_bandwidth("read")
             mbytes_written = self.__get_bandwidth("write")
-            bandwidth_read = mbytes_read / float(runtime)  # gb/s
-            bandwidth_write = mbytes_written / float(runtime)  # gb/s
+            bandwidth_read = 0
+            bandwidth_write = 0
+            if mbytes_read:
+                bandwidth_read = mbytes_read / float(runtime)  # gb/s
+            if mbytes_written:
+                bandwidth_write = mbytes_written / float(runtime)  # gb/s
             bandwidth_total = bandwidth_read + bandwidth_write
 
             result = {
