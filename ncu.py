@@ -34,10 +34,10 @@ class NCU:
         "sm__inst_executed_pipe_fp64_op_fp64.avg.pct_of_peak_sustained_active",
         "sm__inst_executed_pipe_fp64.avg.pct_of_peak_sustained_active",
         "sm__inst_executed_pipe_lsu.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_tensor_op_dmma.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_tensor_op_gmma.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_tensor_op_hmma.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_tensor_op_imma.avg.pct_of_peak_sustained_active",
+        "sm__pipe_tensor_op_dmma_cycles_active.avg.pct_of_peak_sustained_active",
+        "sm__pipe_tensor_op_gmma_cycles_active.avg.pct_of_peak_sustained_active",
+        "sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active",
+        "sm__pipe_tensor_op_imma_cycles_active.avg.pct_of_peak_sustained_active",
         "sm__inst_executed_pipe_tex.avg.pct_of_peak_sustained_active",
         "sm__inst_executed_pipe_tma.avg.pct_of_peak_sustained_active",
         "sm__inst_executed_pipe_uniform.avg.pct_of_peak_sustained_active",
@@ -164,6 +164,16 @@ class NCU:
         result = {key: value for key, value in result.items() if float(value) != 0}
         return result
 
+    def __get_tensor_op_pct_of_peak(self):
+        pattern = re.compile(
+            "sm__pipe_tensor_op_(\w+)_cycles_active\.avg\.pct_of_peak_sustained_active\s+%\s+(\d+.\d+)"
+        )
+        result = re.findall(pattern, self.output)
+        result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
+        result = dict(result)
+        result = {key: value for key, value in result.items() if float(value) != 0}
+        return result
+
     def __get_dram_pct_of_peak(self):
         pattern = re.compile(
             "gpu__(\w+)\.\w+\.pct_of_peak_sustained_elapsed\s+\%\s+(\d+.\d+)"
@@ -249,6 +259,7 @@ class NCU:
             }
 
             result.update(self.__get_pipe_pct_of_peak())
+            result.update(self.__get_tensor_op_pct_of_peak())
             result.update(self.__get_dram_pct_of_peak())
 
             return result
