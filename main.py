@@ -6,7 +6,7 @@ from ncu import NCU
 
 
 def get_argument_parser():
-    parser = argparse.ArgumentParser(description="NVIDIA Compute CLI wrapper")
+    parser = argparse.ArgumentParser(description="NVIDIA Nsight Compute CLI wrapper")
     parser.add_argument(
         "--commandline",
         "-cmd",
