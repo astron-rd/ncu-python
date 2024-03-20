@@ -37,7 +37,7 @@ def print_results(kernel, results):
     n = max(map(lambda x: len(x), results.keys()))
     for key, value in results.items():
         if isinstance(value, float):
-            if (float(value) == 0):
+            if float(value) == 0:
                 continue
             value = "{:.3f}".format(value)
         key = key.ljust(n, " ")
