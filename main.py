@@ -52,7 +52,7 @@ def print_results(kernel, results):
             print(" TOP/s")
         elif "bandwidth" in key:
             print(" GB/s")
-        elif "pct peak" in key:
+        elif any([x in key for x in ["inst executed", "cycles active", "pct peak"]]):
             print(" %")
         else:
             print()

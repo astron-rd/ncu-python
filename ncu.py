@@ -23,27 +23,6 @@ class NCU:
     ]
     metrics_op_count_xu = ["smsp__thread_inst_executed_pipe_xu_pred_on.sum"]
 
-    metrics_pipe_pct_of_peak = [
-        "sm__inst_executed_pipe_adu.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_alu.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_cbu.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_fma.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_fp16.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_fma_type_fp16.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_fp64_op_dmma.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_fp64_op_fp64.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_fp64.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_lsu.avg.pct_of_peak_sustained_active",
-        "sm__pipe_tensor_op_dmma_cycles_active.avg.pct_of_peak_sustained_active",
-        "sm__pipe_tensor_op_gmma_cycles_active.avg.pct_of_peak_sustained_active",
-        "sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active",
-        "sm__pipe_tensor_op_imma_cycles_active.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_tex.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_tma.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_uniform.avg.pct_of_peak_sustained_active",
-        "sm__inst_executed_pipe_xu.avg.pct_of_peak_sustained_active",
-    ]
-
     metrics_dram_pct_of_peak = [
         "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed"
     ]
@@ -56,7 +35,8 @@ class NCU:
             + self.metrics_op_count_sp
             + self.metrics_op_count_dp
             + self.metrics_op_count_xu
-            + self.metrics_pipe_pct_of_peak
+            + self.metrics_pipe_inst_executed
+            + self.metrics_pipe_cycles_active
             + self.metrics_dram_pct_of_peak
         )
 
@@ -154,22 +134,22 @@ class NCU:
 
         return result
 
-    def __get_pipe_pct_of_peak(self):
+    def __get_pipe_inst_executed(self):
         pattern = re.compile(
             "sm__inst_executed_pipe_(\w+)\.avg\.pct_of_peak_sustained_active\s+%\s+(\d+.\d+)"
         )
         result = re.findall(pattern, self.output)
-        result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
+        result = map(lambda x: (f"inst executed {x[0]}", x[1]), result)
         result = dict(result)
         result = {key: value for key, value in result.items() if float(value) != 0}
         return result
 
-    def __get_tensor_op_pct_of_peak(self):
+    def __get_pipe_cycles_active(self):
         pattern = re.compile(
-            "sm__pipe_tensor_op_(\w+)_cycles_active\.avg\.pct_of_peak_sustained_active\s+%\s+(\d+.\d+)"
+            "sm__pipe_(\w+)_cycles_active\.avg\.pct_of_peak_sustained_active\s+\%\s+(\d+.\d+)"
         )
         result = re.findall(pattern, self.output)
-        result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
+        result = map(lambda x: (f"cycles active {x[0]}", x[1]), result)
         result = dict(result)
         result = {key: value for key, value in result.items() if float(value) != 0}
         return result
@@ -183,10 +163,32 @@ class NCU:
         return dict(result)
 
     def __init__(self, cmd, kernel, mock=False):
+        self.query_metrics()
         self.cmd = cmd
         self.kernel = kernel
         self.mock = mock
         self.output = None
+
+    @classmethod
+    def query_metrics(self):
+        cmd = f"ncu --query-metrics"
+        try:
+            output = subprocess.check_output(cmd.split(), universal_newlines=True)
+        except subprocess.CalledProcessError:
+            print(f"Failed to execute:\n{cmd}")
+            exit(errno.EINVAL)
+
+        pattern = r"(sm__inst_executed_pipe_\w+)"
+        result = re.findall(pattern, output)
+        self.metrics_pipe_inst_executed = [
+            f"{x}.avg.pct_of_peak_sustained_active" for x in result
+        ]
+
+        pattern = r"(sm__pipe_\w+_active)"
+        result = re.findall(pattern, output)
+        self.metrics_pipe_cycles_active = [
+            f"{x}.avg.pct_of_peak_sustained_active" for x in result
+        ]
 
     @classmethod
     def find_kernels(self, cmd):
@@ -258,8 +260,8 @@ class NCU:
                 "bandwidth_total": bandwidth_total,
             }
 
-            result.update(self.__get_pipe_pct_of_peak())
-            result.update(self.__get_tensor_op_pct_of_peak())
+            result.update(self.__get_pipe_cycles_active())
+            result.update(self.__get_pipe_inst_executed())
             result.update(self.__get_dram_pct_of_peak())
 
             return result
