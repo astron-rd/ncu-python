@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import argparse
+import errno
+import subprocess
 
 from ncu import NCU
 
@@ -28,6 +30,14 @@ def get_argument_parser():
 
     parser.add_argument(
         "--output", "-o", type=str, help="Write full profiling output to file"
+    )
+
+    parser.add_argument(
+        "--quiet",
+        "-q",
+        default=False,
+        action="store_true",
+        help="Print profiling output only",
     )
     return parser
 
@@ -58,10 +68,24 @@ def print_results(kernel, results):
             print()
 
 
+def run(cmd):
+    try:
+        output = subprocess.check_output(cmd.split(), universal_newlines=True)
+        print(output)
+    except subprocess.CalledProcessError:
+        print(f"Failed to execute:\n{cmd}")
+        exit(errno.EINVAL)
+
+
 if __name__ == "__main__":
     parser = get_argument_parser()
     args = parser.parse_args()
-    kernels = [args.kernel] if args.kernel else NCU.find_kernels(args.commandline)
+    if args.kernel:
+        kernels = [args.kernel]
+        if not args.quiet:
+            run(args.commandline)
+    else:
+        kernels = NCU.find_kernels(args.commandline, quiet=args.quiet)
 
     for kernel in kernels:
         ncu = NCU(args.commandline, kernel, args.mock)

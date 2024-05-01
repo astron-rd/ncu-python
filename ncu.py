@@ -1,6 +1,7 @@
 import errno
 import re
 import subprocess
+import tempfile
 
 
 class NCU:
@@ -191,17 +192,27 @@ class NCU:
         ]
 
     @classmethod
-    def find_kernels(self, cmd):
-        cmd = f"ncu {cmd}"
+    def find_kernels(self, cmd, quiet=False):
+        cmd_output = None
+        ncu_output = None
 
-        try:
-            output = subprocess.check_output(cmd.split(), universal_newlines=True)
-        except subprocess.CalledProcessError:
-            print(f"Failed to execute:\n{cmd}")
-            exit(errno.EINVAL)
+        with tempfile.NamedTemporaryFile(mode="w+b") as tmp:
+            cmd = f"ncu --log-file {tmp.name} {cmd}"
+            try:
+                cmd_output = subprocess.check_output(
+                    cmd.split(), universal_newlines=True
+                )
+                with open(tmp.name) as f:
+                    ncu_output = f.read()
+            except subprocess.CalledProcessError:
+                print(f"Failed to execute:\n{cmd}")
+                exit(errno.EINVAL)
+
+        if not quiet:
+            print(f"{cmd_output}")
 
         pattern = r'Profiling "(\w+|_)'
-        result = re.findall(pattern, output)
+        result = re.findall(pattern, ncu_output)
         result = list(set(result))
         return result
 
