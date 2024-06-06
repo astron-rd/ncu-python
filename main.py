@@ -19,27 +19,28 @@ def get_argument_parser():
     )
 
     parser.add_argument(
-        "--kernel", "-k", type=str, required=False, help="Specify the kernel name"
+        "-k", "--kernel", type=str, required=False, help="Specify the kernel name"
     )
 
     parser.add_argument(
-        "--mock",
         "-m",
+        "--mock",
         type=str,
         help="Specify mock input file to use instead of profiling output",
     )
 
     parser.add_argument(
-        "--output", "-o", type=str, help="Write full profiling output to file"
+        "-o", "--output", type=str, help="Write full profiling output to file"
     )
 
     parser.add_argument(
-        "--quiet",
         "-q",
+        "--quiet",
         default=False,
         action="store_true",
         help="Print profiling output only",
     )
+
     return parser
 
 
