@@ -9,12 +9,13 @@ from ncu import NCU
 
 def get_argument_parser():
     parser = argparse.ArgumentParser(description="NVIDIA Nsight Compute CLI wrapper")
+
+    class SingleArgumentAction(argparse.Action):
+        def __call__(self, parser, namespace, values, option_string=None):
+            setattr(namespace, self.dest, " ".join(values))
+
     parser.add_argument(
-        "--commandline",
-        "-cmd",
-        type=str,
-        required=True,
-        help="Specify the command line",
+        "cmd", nargs="*", action=SingleArgumentAction, help="Specify the command line"
     )
 
     parser.add_argument(
@@ -83,12 +84,12 @@ if __name__ == "__main__":
     if args.kernel:
         kernels = [args.kernel]
         if not args.quiet:
-            run(args.commandline)
+            run(args.cmd)
     else:
-        kernels = NCU.find_kernels(args.commandline, quiet=args.quiet)
+        kernels = NCU.find_kernels(args.cmd, quiet=args.quiet)
 
     for kernel in kernels:
-        ncu = NCU(args.commandline, kernel, args.mock)
+        ncu = NCU(args.cmd, kernel, args.mock)
         result = ncu.parse()
         print_results(kernel, result)
         if args.output:
