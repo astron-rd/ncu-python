@@ -52,7 +52,7 @@ class NCU:
         return (grid, block)
 
     def __get_runtime(self):
-        metric = self.metrics_runtime[0].replace(".", "\.")
+        metric = self.metrics_runtime[0].replace(".", r"\.")
         pattern = rf"{metric}\s+(\w+)\s+(\d+\.\d+)"
         match = re.search(pattern, self.output)
         unit = match.group(1)
@@ -80,7 +80,7 @@ class NCU:
 
         flops = 0
         for metric in metrics:
-            metric = metric.replace(".", "\.")
+            metric = metric.replace(".", r"\.")
             pattern = re.compile(rf"{metric}\s+inst\s+(\d+(,\d+)*)")
             try:
                 result = int(re.search(pattern, self.output).group(1).replace(",", ""))
@@ -95,7 +95,7 @@ class NCU:
 
     def __get_ops_xu(self):
         metric = self.metrics_op_count_xu[0]
-        metric = metric.replace(".", "\.")
+        metric = metric.replace(".", r"\.")
         pattern = re.compile(rf"{metric}\s+inst\s+(\d+(,\d+)*)")
         result = int(re.search(pattern, self.output).group(1).replace(",", ""))
         return result
@@ -112,7 +112,7 @@ class NCU:
         if not metric:
             raise RuntimeError(f"{mode} is not a valid mode (expected read or write)")
 
-        metric = metric.replace(".", "\.")
+        metric = metric.replace(".", r"\.")
         pattern = re.compile(rf"{metric}\s+(\w)?byte\s+(\d+.\d+)")
 
         result = 0
@@ -137,7 +137,7 @@ class NCU:
 
     def __get_pipe_inst_executed(self):
         pattern = re.compile(
-            "sm__inst_executed_pipe_(\w+)\.avg\.pct_of_peak_sustained_active\s+%\s+(\d+.\d+)"
+            r"sm__inst_executed_pipe_(\w+)\.avg\.pct_of_peak_sustained_active\s+%\s+(\d+.\d+)"
         )
         result = re.findall(pattern, self.output)
         result = map(lambda x: (f"inst executed {x[0]}", x[1]), result)
@@ -147,7 +147,7 @@ class NCU:
 
     def __get_pipe_cycles_active(self):
         pattern = re.compile(
-            "sm__pipe_(\w+)_cycles_active\.avg\.pct_of_peak_sustained_active\s+\%\s+(\d+.\d+)"
+            r"sm__pipe_(\w+)_cycles_active\.avg\.pct_of_peak_sustained_active\s+\%\s+(\d+.\d+)"
         )
         result = re.findall(pattern, self.output)
         result = map(lambda x: (f"cycles active {x[0]}", x[1]), result)
@@ -157,7 +157,7 @@ class NCU:
 
     def __get_dram_pct_of_peak(self):
         pattern = re.compile(
-            "gpu__(\w+)\.\w+\.pct_of_peak_sustained_elapsed\s+\%\s+(\d+.\d+)"
+            r"gpu__(\w+)\.\w+\.pct_of_peak_sustained_elapsed\s+\%\s+(\d+.\d+)"
         )
         result = re.findall(pattern, self.output)
         result = map(lambda x: (f"pct peak {x[0]}", x[1]), result)
