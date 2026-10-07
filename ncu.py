@@ -57,9 +57,9 @@ class NCU:
         match = re.search(pattern, self.output)
         unit = match.group(1)
         time = float(match.group(2))
-        if unit == "second":
+        if unit in ("second", "sec"):
             time *= 1e3
-        if unit == "usecond":
+        if unit in ("us", "usec", "usecond", "microsecond"):
             time *= 1e-3
         return time  # in ms
 
