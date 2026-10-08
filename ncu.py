@@ -112,14 +112,17 @@ class NCU:
         if not metric:
             raise RuntimeError(f"{mode} is not a valid mode (expected read or write)")
 
+        if not self.metrics_dram:
+            return None  # no absolute DRAM byte counter exposed on this GPU
+
         metric = metric.replace(".", r"\.")
         pattern = re.compile(rf"{metric}\s+(\w)?byte\s+(\d+.\d+)")
 
-        result = 0
+        result = None
         try:
-            result = re.search(pattern, self.output)
-            unit = result.group(1)
-            value = result.group(2)
+            match = re.search(pattern, self.output)
+            unit = match.group(1)
+            value = match.group(2)
             if "M" == unit:
                 unit = 1
             elif "G" == unit:
@@ -178,6 +181,18 @@ class NCU:
         except subprocess.CalledProcessError:
             print(f"Failed to execute:\n{cmd}")
             exit(errno.EINVAL)
+
+        # DRAM byte counter names changed across archs: legacy dram__bytes_*
+        # (Ada and older) vs fbpa__dram_* (Blackwell). Pick what this GPU has.
+        if "fbpa__dram_read_bytes" in output:
+            self.metrics_dram = [
+                "fbpa__dram_read_bytes.sum",
+                "fbpa__dram_write_bytes.sum",
+            ]
+        elif "dram__bytes_read.sum" in output:
+            self.metrics_dram = ["dram__bytes_read.sum", "dram__bytes_write.sum"]
+        else:
+            self.metrics_dram = []  # no absolute DRAM byte counter exposed
 
         pattern = r"(sm__inst_executed_pipe_\w+)"
         result = re.findall(pattern, output)
@@ -251,13 +266,18 @@ class NCU:
 
             mbytes_read = self.__get_bandwidth("read")
             mbytes_written = self.__get_bandwidth("write")
-            bandwidth_read = 0
-            bandwidth_write = 0
+            # DRAM byte counters exist on every arch but are named differently
+            # on Blackwell (fbpa__dram_* vs legacy dram__bytes_*); query_metrics
+            # picks the right names. If none is exposed, __get_bandwidth returns
+            # None and only the pct-of-peak figure is reported.
+            bandwidth_read = None
+            bandwidth_write = None
             if mbytes_read:
                 bandwidth_read = mbytes_read / float(runtime)  # gb/s
             if mbytes_written:
                 bandwidth_write = mbytes_written / float(runtime)  # gb/s
-            bandwidth_total = bandwidth_read + bandwidth_write
+            bws = [v for v in (bandwidth_read, bandwidth_write) if v is not None]
+            bandwidth_total = sum(bws) if bws else None
 
             result = {
                 "configuration": f"grid={grid}, block={block}",

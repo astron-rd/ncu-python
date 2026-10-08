@@ -47,7 +47,11 @@ def get_argument_parser():
 def print_results(kernel, results):
     print(f">>> {kernel if kernel else 'kernel'}")
     n = max(map(lambda x: len(x), results.keys()))
+    pct = results.get("pct peak dram_throughput")
     for key, value in results.items():
+        if value is None:
+            print(f"\t{key}: n/a")
+            continue
         if isinstance(value, float):
             if float(value) == 0:
                 continue
@@ -63,7 +67,10 @@ def print_results(kernel, results):
         elif "ops_tensor" in key:
             print(" TOP/s")
         elif "bandwidth" in key:
-            print(" GB/s")
+            if key.strip() == "bandwidth_total" and pct is not None:
+                print(f" GB/s ({float(pct):.1f}% of peak)")
+            else:
+                print(" GB/s")
         elif any([x in key for x in ["inst executed", "cycles active", "pct peak"]]):
             print(" %")
         else:
