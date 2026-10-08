@@ -50,10 +50,10 @@ def print_results(kernel, results):
     pct = results.get("pct peak dram_throughput")
     for key, value in results.items():
         if value is None:
-            print(f"\t{key}: n/a")
+            print(f"\t{key.ljust(n, ' ')}: n/a")
             continue
         if isinstance(value, float):
-            if float(value) == 0:
+            if float(value) == 0 and "bandwidth" not in key:
                 continue
             value = "{:.3f}".format(value)
         key = key.ljust(n, " ")

@@ -116,7 +116,7 @@ class NCU:
             return None  # no absolute DRAM byte counter exposed on this GPU
 
         metric = metric.replace(".", r"\.")
-        pattern = re.compile(rf"{metric}\s+(\w)?byte\s+(\d+.\d+)")
+        pattern = re.compile(rf"{metric}\s+(\w)?byte\s+(\d+(\.\d+)?)")
 
         result = None
         try:
@@ -272,9 +272,9 @@ class NCU:
             # None and only the pct-of-peak figure is reported.
             bandwidth_read = None
             bandwidth_write = None
-            if mbytes_read:
+            if mbytes_read is not None:
                 bandwidth_read = mbytes_read / float(runtime)  # gb/s
-            if mbytes_written:
+            if mbytes_written is not None:
                 bandwidth_write = mbytes_written / float(runtime)  # gb/s
             bws = [v for v in (bandwidth_read, bandwidth_write) if v is not None]
             bandwidth_total = sum(bws) if bws else None
